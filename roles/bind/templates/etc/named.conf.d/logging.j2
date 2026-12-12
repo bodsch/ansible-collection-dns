@@ -8,7 +8,7 @@ logging {
       {% for channel in bind_logging.channels %}
   channel {{ channel.channel }} {
         {% if channel.file is defined%}
-    file "{{ channel.file }}";
+    file "{{ channel.file }}"{% if channel.versions is defined %} versions {{ channel.versions }}{% endif %}{% if channel.size is defined %} size {{ channel.size }}{% endif %};
         {% endif %}
         {% if channel.syslog is defined%}
     syslog {{ channel.syslog }};
