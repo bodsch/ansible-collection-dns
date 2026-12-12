@@ -3,38 +3,37 @@ name: CI
 
 on:
   workflow_dispatch:
-    inputs:
-      logLevel:
-        description: 'Log level'
-        required: true
-        default: 'warning'
-        type: choice
-        options:
-          - info
-          - warning
-          - debug
+
   push:
     branches:
       - 'main'
       - 'feature/**'
       - 'fix/**'
       - '!doc/**'
+    paths:
+      - "!Makefile"
+      - "!README.md"
+      - '!roles/*/*.md'
   pull_request:
     branches:
       - 'main'
       - 'feature/**'
       - 'fix/**'
       - '!doc/**'
+    paths:
+      - "!Makefile"
+      - "!README.md"
+      - '!roles/*/*.md'
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 env:
   COLLECTION_NAMESPACE: bodsch
   COLLECTION_NAME: dns
   PY_COLORS: '1'
   ANSIBLE_FORCE_COLOR: '1'
-
-defaults:
-  run:
-    working-directory: 'ansible-collection-dns'
 
 jobs:
   arch:
@@ -46,9 +45,9 @@ jobs:
         image:
           - archlinux:latest
         ansible-version:
-          - '12.3'
+          - '13.0'
         python_version:
-          - '3.12'
+          - '3.13'
         scenario:
           - default
         collection_role:
@@ -63,12 +62,12 @@ jobs:
 
     steps:
       - name: check out the codebase.
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7.0.1
         with:
-          path: 'ansible-collection-dns'
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || github.sha }}
 
       - name: 🐍 set up python
-        uses: actions/setup-python@v6.1.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "${{ matrix.python_version }}"
 

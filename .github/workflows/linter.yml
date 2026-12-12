@@ -21,9 +21,9 @@ on:
       - '!doc/**'
     paths:
       - 'plugins/**'
+      - '.config/pycodestyle.cfg'
       - '!roles/**'
       - '!.github/workflows/*.yml'
-      - '.config/pycodestyle.cfg'
   pull_request:
     branches:
       - 'feature/**'
@@ -31,9 +31,9 @@ on:
       - '!doc/**'
     paths:
       - 'plugins/**'
+      - '.config/pycodestyle.cfg'
       - '!roles/**'
       - '!.github/workflows/*.yml'
-      - '.config/pycodestyle.cfg'
 
 jobs:
   pycodestyle:
@@ -44,17 +44,17 @@ jobs:
         python_version:
           - "3.10"
           - "3.11"
-          - "3.12"
+          - "3.13"
           - "3.13"
 
     steps:
-      - name: Check out the codebase.
-        uses: actions/checkout@v6.0.1
+      - name: check out the codebase.
+        uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_branch }}
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || github.sha }}
 
       - name: 🐍 set up python
-        uses: actions/setup-python@v6.1.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "${{ matrix.python_version }}"
 

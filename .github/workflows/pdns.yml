@@ -5,15 +5,9 @@ name: pdns
 on:
   workflow_dispatch:
     inputs:
-      logLevel:
-        description: 'Log level'
-        required: true
-        default: 'warning'
-        type: choice
-        options:
-          - info
-          - warning
-          - debug
+      branch:
+        description: "branch to test"
+        required: false
   push:
     branches:
       - 'main'
@@ -21,12 +15,10 @@ on:
       - 'fix/**'
       - '!doc/**'
     paths:
-      - "!Makefile"
-      - "!README.md"
       - 'roles/pdns/**'
       - '.github/workflows/pdns.yml'
-      - '.config/ansible-lint.yml'
-      - '.yamllint'
+      - "!Makefile"
+      - "!README.md"
   pull_request:
     branches:
       - 'main'
@@ -34,12 +26,14 @@ on:
       - 'fix/**'
       - '!doc/**'
     paths:
-      - "!Makefile"
-      - "!README.md"
       - 'roles/pdns/**'
       - '.github/workflows/pdns.yml'
-      - '.config/ansible-lint.yml'
-      - '.yamllint'
+      - "!Makefile"
+      - "!README.md"
+
+concurrency:
+  group: pdns-ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 env:
   COLLECTION_NAMESPACE: bodsch
@@ -57,9 +51,9 @@ jobs:
         image:
           - debian:13
         ansible-version:
-          - '12.3'
+          - '13.0'
         python_version:
-          - '3.12'
+          - '3.13'
         scenario:
           - default
         collection_role:
@@ -67,10 +61,12 @@ jobs:
 
     steps:
       - name: check out the codebase.
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || github.sha }}
 
       - name: 🐍 set up python
-        uses: actions/setup-python@v6.1.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "${{ matrix.python_version }}"
 
@@ -109,9 +105,9 @@ jobs:
         image:
           - ubuntu:24.04
         ansible-version:
-          - '12.3'
+          - '13.0'
         python_version:
-          - '3.12'
+          - '3.13'
         scenario:
           - default
         collection_role:
@@ -119,10 +115,12 @@ jobs:
 
     steps:
       - name: check out the codebase.
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || github.sha }}
 
       - name: 🐍 set up python
-        uses: actions/setup-python@v6.1.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "${{ matrix.python_version }}"
 
@@ -161,9 +159,9 @@ jobs:
         image:
           - debian:13
         ansible-version:
-          - '12.3'
+          - '13.0'
         python_version:
-          - '3.12'
+          - '3.13'
         scenario:
           - configured
           - backend-lmdb
@@ -174,12 +172,12 @@ jobs:
 
     steps:
       - name: check out the codebase.
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_branch }}
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || github.sha }}
 
       - name: 🐍 set up python
-        uses: actions/setup-python@v6.1.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "${{ matrix.python_version }}"
 
