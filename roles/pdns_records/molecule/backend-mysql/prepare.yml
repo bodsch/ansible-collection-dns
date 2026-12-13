@@ -65,7 +65,7 @@
   gather_facts: true
 
   roles:
-    - role: bodsch.mariadb
+    - role: bodsch.database.mariadb
 
 - name: install powerdns
   hosts: instance
